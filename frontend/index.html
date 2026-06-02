@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#efe6d0" />
+<meta name="description" content="问易 · 古法金钱卦起卦，AI 依《周易》经文解卦" />
+<title>问易 · 周易问卦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<!-- 宣纸纹理 + 暗角 -->
+<div class="paper-grain" aria-hidden="true"></div>
+<div class="paper-vignette" aria-hidden="true"></div>
+
+<!-- 音效开关 -->
+<button id="sound-toggle" class="sound-toggle" type="button" aria-label="关闭音效" aria-pressed="true" title="音效">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H2v6h4l5 4z"/>
+    <path class="wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+    <path class="wave" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    <path class="muted" d="m22 9-6 6"/>
+    <path class="muted" d="m16 9 6 6"/>
+  </svg>
+</button>
+
+<!-- 卦象地图入口（AI 数据分析页） -->
+<a id="map-entry" class="map-entry" href="map.html" title="卦象地图 · 以 AI 透视六十四卦">
+  <span class="me-rune">圖</span><span class="me-text">卦象地图</span>
+</a>
+
+<!-- 后端未连接横幅 -->
+<div id="offline-banner" class="offline-banner" role="status" hidden>
+  未连接到卦师（后端 <code id="offline-addr">127.0.0.1:5000</code>）。请先启动 <code>python -m backend.app</code>，再刷新本页。
+</div>
+
+<main class="stage-wrap">
+
+  <!-- ════════════ 一、问卦 ════════════ -->
+  <section id="stage-ask" class="stage is-active" aria-label="问卦">
+    <div class="ask-inner">
+      <!-- 背景墨圆（圆相） -->
+      <svg class="enso" viewBox="0 0 600 600" aria-hidden="true">
+        <defs>
+          <filter id="ink-rough" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+        <path filter="url(#ink-rough)"
+          d="M300 70 C 470 70 540 215 538 320 C 536 470 405 538 295 535 C 150 531 66 425 66 300 C 66 175 158 78 300 70"
+          fill="none" stroke="rgba(28,24,20,0.5)" stroke-width="26" stroke-linecap="round" />
+      </svg>
+
+      <header class="brand">
+        <h1 class="wordmark">问易</h1>
+        <p class="brand-sub">古 法 起 卦 &nbsp;·&nbsp; 今 人 问 心</p>
+        <p class="brand-note">三枚铜钱，六摇成卦 — 经文查表，AI 依《周易》本经解卦</p>
+      </header>
+
+      <form id="ask-form" class="ask-card" novalidate>
+        <fieldset class="field cat-field">
+          <legend class="field-label"><span class="idx">壹</span> 所问何事</legend>
+          <div class="cat-grid" role="radiogroup" aria-label="问题类别">
+            <button type="button" class="cat" data-cat="事业" role="radio" aria-checked="false">事业</button>
+            <button type="button" class="cat" data-cat="感情" role="radio" aria-checked="false">感情</button>
+            <button type="button" class="cat" data-cat="学业" role="radio" aria-checked="false">学业</button>
+            <button type="button" class="cat" data-cat="健康" role="radio" aria-checked="false">健康</button>
+            <button type="button" class="cat" data-cat="财运" role="radio" aria-checked="false">财运</button>
+            <button type="button" class="cat" data-cat="其他" role="radio" aria-checked="false">其他</button>
+          </div>
+        </fieldset>
+
+        <div class="field q-field">
+          <label class="field-label" for="question"><span class="idx">贰</span> 默想而后问</label>
+          <div class="q-wrap">
+            <textarea id="question" name="question" maxlength="500" rows="3"
+              placeholder="心有所惑，落笔成问 — 譬如：我该不该接受这个机会？"></textarea>
+            <span class="q-count"><span id="q-now">0</span>／500</span>
+          </div>
+        </div>
+
+        <fieldset class="field method-field">
+          <legend class="field-label"><span class="idx">叁</span> 起卦之法</legend>
+          <div class="method-grid" role="radiogroup" aria-label="起卦方法">
+            <button type="button" class="method is-on" data-method="coins" role="radio" aria-checked="true">
+              <span class="m-name">摇铜钱</span><span class="m-sub">金钱卦 · 三钱六摇</span>
+            </button>
+            <button type="button" class="method" data-method="number" role="radio" aria-checked="false">
+              <span class="m-name">报数字</span><span class="m-sub">梅花易数 · 以数成卦</span>
+            </button>
+            <button type="button" class="method" data-method="time" role="radio" aria-checked="false">
+              <span class="m-name">凭此刻</span><span class="m-sub">梅花易数 · 以时成卦</span>
+            </button>
+          </div>
+
+          <div class="method-extra" id="number-extra" hidden>
+            <div class="num-inputs">
+              <label class="num-field">上卦之数
+                <input type="number" id="num1" min="1" max="99999" inputmode="numeric" placeholder="如 3" />
+              </label>
+              <span class="num-join">·</span>
+              <label class="num-field">下卦之数
+                <input type="number" id="num2" min="1" max="99999" inputmode="numeric" placeholder="如 8" />
+              </label>
+            </div>
+            <p class="method-hint">随心默念两个数。前数定上卦、后数定下卦，两数之和定动爻。</p>
+          </div>
+
+          <div class="method-extra" id="time-extra" hidden>
+            <p class="time-now" id="time-now">此刻 ——</p>
+            <p class="method-hint">不报数、不摇钱，即取问卦此刻之天时，按梅花易数成卦。</p>
+          </div>
+        </fieldset>
+
+        <button type="submit" id="cast-btn" class="seal-btn" disabled>
+          <span class="seal-btn-face">起 卦</span>
+        </button>
+        <p class="ask-foot">叩问之先，请凝神片刻，将所问之事默念三遍。</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ════════════ 二、摇钱起卦 ════════════ -->
+  <section id="stage-cast" class="stage" aria-label="起卦" aria-live="polite">
+    <div class="cast-inner">
+      <p class="cast-step" id="cast-title">第 <span id="throw-now">一</span> 爻 ／ 共六摇</p>
+
+      <div class="coins" id="coins">
+        <div class="coin"><div class="coin-inner">
+          <div class="face front"><span class="cz t">乾</span><span class="cz b">隆</span><span class="cz r">通</span><span class="cz l">宝</span><i class="coin-hole"></i></div>
+          <div class="face back"><i class="coin-hole"></i></div>
+        </div></div>
+        <div class="coin"><div class="coin-inner">
+          <div class="face front"><span class="cz t">乾</span><span class="cz b">隆</span><span class="cz r">通</span><span class="cz l">宝</span><i class="coin-hole"></i></div>
+          <div class="face back"><i class="coin-hole"></i></div>
+        </div></div>
+        <div class="coin"><div class="coin-inner">
+          <div class="face front"><span class="cz t">乾</span><span class="cz b">隆</span><span class="cz r">通</span><span class="cz l">宝</span><i class="coin-hole"></i></div>
+          <div class="face back"><i class="coin-hole"></i></div>
+        </div></div>
+      </div>
+
+      <p class="throw-result" id="throw-result" aria-hidden="true">&nbsp;</p>
+
+      <div class="derivation" id="derivation" hidden></div>
+
+      <div class="cast-gua">
+        <div class="hexagram building" id="cast-hexagram" aria-label="正在成卦"></div>
+      </div>
+
+      <button type="button" id="skip-btn" class="ghost-btn">略过仪式，直取卦象 ›</button>
+    </div>
+  </section>
+
+  <!-- ════════════ 三、解卦 ════════════ -->
+  <section id="stage-result" class="stage" aria-label="解卦">
+    <div class="result-inner">
+
+      <p class="result-q reveal" id="result-q"></p>
+
+      <!-- 卦象 -->
+      <div class="gua-stage reveal" id="gua-stage"></div>
+      <p class="rule-line reveal" id="rule-line"></p>
+
+      <!-- 经文 -->
+      <section class="scroll-card reveal" id="scripture" aria-label="所据经文">
+        <div class="card-head"><span class="card-rune">經</span><h2>本卦所据经文</h2></div>
+        <div class="scripture-body" id="scripture-body"></div>
+        <p class="scripture-vow">卦师只据上列经文解卦，不增删、不杜撰一字。</p>
+      </section>
+
+      <!-- AI 解读三段 -->
+      <section class="read-card baihua reveal" aria-label="白话经文">
+        <div class="card-head"><span class="card-rune">譯</span><h2>白话经文</h2></div>
+        <p class="read-body" id="r-baihua"></p>
+      </section>
+
+      <section class="read-card jieshuo reveal" aria-label="卦象解读">
+        <div class="card-head"><span class="card-rune">解</span><h2>卦象解读</h2></div>
+        <p class="read-body" id="r-jieshuo"></p>
+      </section>
+
+      <section class="read-card jianyi reveal" aria-label="卦师寄语">
+        <div class="card-head"><span class="card-rune">行</span><h2>卦师寄语</h2></div>
+        <p class="read-body" id="r-jianyi"></p>
+      </section>
+
+      <!-- 评分 -->
+      <section class="rate-card reveal" id="rate-card" aria-label="为本次解卦评分">
+        <h2 class="rate-q">这一卦，解得准吗？</h2>
+        <div class="stars" id="stars" role="radiogroup" aria-label="一至五星评分"></div>
+        <p class="rate-hint" id="rate-hint">轻点星辰，为卦师评判</p>
+      </section>
+
+      <div class="result-foot reveal">
+        <button type="button" id="again-btn" class="seal-btn small"><span class="seal-btn-face">再问一卦</span></button>
+        <p class="model-badge" id="model-badge"></p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- 浮层提示 -->
+<div id="toast" class="toast" role="alert" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# ───── 密钥 / 私密(绝不上传)─────
+.env
+*.env
+backend/.env
+
+# ───── 数据库 / 运行时产物 ─────
+*.db
+*.sqlite
+*.sqlite3
+records.csv
+
+# ───── 日志 ─────
+*.log
+
+# ───── Python ─────
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# ───── 编辑器 / 工具 / 系统 ─────
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ───── 不发布的课程资料与内部文档 ─────
+*.pdf
+archive 期中作业/
+analysis/
+AI算卦产品设计文档.md
+展示与报告.md

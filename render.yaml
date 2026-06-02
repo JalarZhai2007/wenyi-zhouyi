@@ -1,0 +1,19 @@
+# Render 蓝图（Blueprint）：单个 Flask 服务，同时托管前端与 /api 接口。
+# 在 Render 选 "New +" → "Blueprint"，连上本仓库即可自动读取本文件。
+services:
+  - type: web
+    name: wenyi-zhouyi
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # 一个进程既发前端静态文件、又提供 /api；--timeout 120 给 DeepSeek 解卦留足时间
+    startCommand: gunicorn backend.app:app --bind 0.0.0.0:$PORT --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: DEEPSEEK_KEY
+        sync: false              # 在 Render 后台手动填入，绝不写进仓库
+      - key: DEEPSEEK_MODEL
+        value: deepseek-v4-pro
+      - key: DEEPSEEK_BASE_URL
+        value: https://api.deepseek.com

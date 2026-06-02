@@ -1,0 +1,7 @@
+.env
+records.db
+records.csv
+*.log
+__pycache__/
+.pytest_cache/
+
